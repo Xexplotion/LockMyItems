@@ -35,6 +35,6 @@ public abstract class SlotMixin {
         LockModeType lockModeType = (LockModeType) itemStack.getOrDefault(ModComponents.LOCK_MODE, LockModeType.NONE);
         if(lockModeType == LockModeType.NONE || cir.getReturnValue() == false) return;
         if(lockModeType == LockModeType.HOTBAR) cir.setReturnValue(getContainerSlot() >= 0 && getContainerSlot() <= 8);
-        if(lockModeType == LockModeType.INVENTORY) cir.setReturnValue(true); // <--- fix
+        if(lockModeType == LockModeType.INVENTORY) cir.setReturnValue(true); // <--- fix (this was not specific enough for my one-week break, no idea what is wrong here)
     }
 }

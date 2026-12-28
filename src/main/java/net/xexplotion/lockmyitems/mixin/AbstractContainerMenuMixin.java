@@ -7,6 +7,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.xexplotion.lockmyitems.component.LockModeType;
 import net.xexplotion.lockmyitems.component.ModComponents;
 import org.spongepowered.asm.mixin.Final;
@@ -28,9 +30,14 @@ public abstract class AbstractContainerMenuMixin {
 
     @Inject(method = "clicked", at = @At("HEAD"), cancellable = true)
     private void lockmyitems$click(int slotIndex, int buttonNum, ContainerInput containerInput, Player player, CallbackInfo ci) {
+        if(getCarried().isEmpty() && slotIndex == SLOT_CLICKED_OUTSIDE) return;
+
         LockModeType lockModeType = (LockModeType) getCarried().getOrDefault(ModComponents.LOCK_MODE, LockModeType.NONE);
-        LockModeType swapLockModeType = (LockModeType) getSlot(slotIndex).getItem().getOrDefault(ModComponents.LOCK_MODE, LockModeType.NONE);
         if(lockModeType != LockModeType.NONE && slotIndex == SLOT_CLICKED_OUTSIDE) ci.cancel();
+        if(slotIndex < 0) return;
+
+        LockModeType swapLockModeType = (LockModeType) getSlot(slotIndex).getItem().getOrDefault(ModComponents.LOCK_MODE, LockModeType.NONE);
+
         if (!((swapLockModeType != LockModeType.CONTAINER && !(getSlot(slotIndex).container instanceof Inventory))
                 || ((swapLockModeType == LockModeType.INVENTORY || swapLockModeType == LockModeType.NONE) && (getSlot(slotIndex).container instanceof Inventory)))
                 && containerInput == ContainerInput.SWAP) ci.cancel();
@@ -40,6 +47,7 @@ public abstract class AbstractContainerMenuMixin {
     private boolean lockmyitems$mayPlace(Slot instance, ItemStack itemStack, Operation<Boolean> original) {
         LockModeType lockModeType = (LockModeType) itemStack.getOrDefault(ModComponents.LOCK_MODE, LockModeType.NONE);
         if(lockModeType == LockModeType.NONE) return original.call(instance, itemStack);
+        if(lockModeType == LockModeType.SLOT) return false;
         return (lockModeType == LockModeType.CONTAINER) != (instance.container instanceof Inventory) && original.call(instance, itemStack);
     }
 
