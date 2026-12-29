@@ -43,7 +43,7 @@ public abstract class AbstractContainerMenuMixin {
         if(getCarried().isEmpty() && slotIndex == SLOT_CLICKED_OUTSIDE) return;
 
         LockModeType lockModeType = (LockModeType) getCarried().getOrDefault(ModComponents.LOCK_MODE, LockModeType.NONE);
-        if(lockModeType != LockModeType.NONE && slotIndex == SLOT_CLICKED_OUTSIDE) ci.cancel();
+        if(lockModeType != LockModeType.NONE && slotIndex == SLOT_CLICKED_OUTSIDE && containerInput != ContainerInput.QUICK_CRAFT) ci.cancel();
         if(slotIndex < 0) return;
 
         LockModeType swapLockModeType = (LockModeType) getSlot(slotIndex).getItem().getOrDefault(ModComponents.LOCK_MODE, LockModeType.NONE);
